@@ -1,28 +1,57 @@
 .calendar-card {
-  background: white;
-  border-radius: 12px;
-  padding: 12px;
-  box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+  background: #FFFFFF;
+  border-radius: 16px;
+  padding: 16px;
+  border: 1px solid #E2E8F0;
+  box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.02);
+  transition: all 0.3s ease;
+}
+
+:host-context(.dark-mode) .calendar-card {
+  background: #1E293B;
+  border-color: #334155;
 }
 
 .calendar-card.embedded {
   padding: 8px;
 }
 
-/* FullCalendar polish */
+/* FullCalendar Base Polish */
 .fc {
   font-size: 13px;
+  --fc-border-color: #e2e8f0;
+  --fc-today-bg-color: rgba(99, 102, 241, 0.1);
 }
 
 .fc-toolbar-title {
   font-size: 16px;
   font-weight: 600;
+  color: #0f172a;
 }
 
 .fc-button {
-  padding: 4px 8px;
+  padding: 6px 12px;
   font-size: 12px;
+  border-radius: 6px !important;
+  background-color: #6366f1 !important;
+  border: none !important;
+  text-transform: uppercase;
+  font-weight: 600;
 }
+
+.fc-button:hover {
+  background-color: #4f46e5 !important;
+}
+
+/* Priority colors for events */
+::ng-deep .fc .low { background-color: #10b981 !important; border-color: #10b981 !important; }
+::ng-deep .fc .medium { background-color: #FACC15 !important; border-color: #FACC15 !important; }
+::ng-deep .fc .high { background-color: #EF4444 !important; border-color: #EF4444 !important; }
+
+/* Dark Mode override for events */
+:host-context(.dark-mode) ::ng-deep .fc .low { background-color: #A3E635 !important; border-color: #A3E635 !important; }
+:host-context(.dark-mode) ::ng-deep .fc .medium { background-color: #FACC15 !important; border-color: #FACC15 !important; }
+:host-context(.dark-mode) ::ng-deep .fc .high { background-color: #EF4444 !important; border-color: #EF4444 !important; }
 
 /* Overdue highlight */
 ::ng-deep .overdue-event {
@@ -31,19 +60,19 @@
   color: #991b1b !important;
 }
 
-/* Selected date label */
 .selected-date {
   margin-top: 8px;
   font-size: 13px;
   font-weight: 500;
   color: #374151;
+  text-align: center;
 }
 
 /* Embedded calendar header layout */
 :host-context(.embedded) .fc-toolbar {
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: 8px;
 }
 
 :host-context(.embedded) .fc-toolbar-chunk {
@@ -51,44 +80,56 @@
   justify-content: center;
 }
 
-/* Embedded calendar fixes */
-.fc.fc-media-screen {
-  max-width: 100%;
+/* =========================================
+   CALENDAR DARK MODE OVERRIDES
+   ========================================= */
+
+:host-context(.dark-mode) .calendar-card {
+  background-color: #1e293b;
+  border-color: #334155;
 }
 
-.calendar-embedded .fc-toolbar {
-  flex-direction: column;
-  gap: 6px;
+:host-context(.dark-mode) .fc {
+  --fc-border-color: #334155;
+  --fc-page-bg-color: #1e293b;
+  --fc-neutral-bg-color: #1e293b;
 }
 
-.calendar-embedded .fc-toolbar-chunk {
-  justify-content: center;
+:host-context(.dark-mode) .fc-col-header-cell-cushion,
+:host-context(.dark-mode) .fc-daygrid-day-number,
+:host-context(.dark-mode) .fc-toolbar-title {
+  color: #f8fafc;
 }
 
-/* Compact buttons */
-.fc .fc-button {
-  padding: 4px 8px;
-  font-size: 12px;
+:host-context(.dark-mode) .fc-button {
+  background-color: #6366f1 !important;
 }
 
-.fc .fc-toolbar-title {
-  font-size: 15px;
+/* 👇 THE CRITICAL FIX FOR EVENT COLORS IN DARK MODE 👇 */
+:host-context(.dark-mode) ::ng-deep .fc .fc-event {
+  /* Force text to be white and readable */
+  color: #ffffff !important; 
   font-weight: 600;
 }
 
-/* Priority colors for calendar events */
-
-::ng-deep .fc .low {
-  background-color: #10b981 !important;
+:host-context(.dark-mode) ::ng-deep .fc .fc-event.low {
+  background-color: #10b981 !important; /* Keep the Green */
   border-color: #10b981 !important;
 }
 
-::ng-deep .fc .medium {
-  background-color: #f59e0b !important;
+:host-context(.dark-mode) ::ng-deep .fc .fc-event.medium {
+  background-color: #f59e0b !important; /* Keep the Orange */
   border-color: #f59e0b !important;
 }
 
-::ng-deep .fc .high {
+:host-context(.dark-mode) ::ng-deep .fc .fc-event.high {
+  background-color: #ef4444 !important; /* Keep the Red */
+  border-color: #ef4444 !important;
+}
+
+/* Overdue events override */
+:host-context(.dark-mode) ::ng-deep .fc .fc-event.overdue-event {
   background-color: #ef4444 !important;
   border-color: #ef4444 !important;
+  color: #fca5a5 !important;
 }

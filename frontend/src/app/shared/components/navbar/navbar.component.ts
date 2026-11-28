@@ -14,10 +14,7 @@ export class NavbarComponent {
   isDropdownOpen = false;
   userInitial = '';
 
-  constructor(
-    public authService: AuthService,
-    private router: Router
-  ) {
+  constructor(public authService: AuthService, private router: Router) {
     const user = this.authService.getUser();
     this.userInitial = user?.name?.charAt(0).toUpperCase() || 'U';
   }
@@ -26,15 +23,21 @@ export class NavbarComponent {
     this.isDropdownOpen = !this.isDropdownOpen;
   }
 
+  closeDropdown() {
+    this.isDropdownOpen = false;
+  }
+
   toggleDarkMode() {
     document.body.classList.toggle('dark-mode');
   }
 
   goToProfile() {
+    this.closeDropdown(); // Close before navigating
     this.router.navigate(['/profile']);
   }
 
   logout() {
+    this.closeDropdown(); // Close before logging out
     this.authService.logout();
   }
 }

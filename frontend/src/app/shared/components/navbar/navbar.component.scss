@@ -4,9 +4,10 @@
   align-items: center;
   padding: 0 32px;
   height: 64px;
-  background: linear-gradient(90deg, #3f51b5, #5c6bc0);
+  background: var(--primary-color); /* Deep Blue */
   color: #fff;
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+  position: relative;
 }
 
 .logo {
@@ -69,14 +70,15 @@
   position: absolute;
   top: 64px;
   right: 32px;
-  background: white;
-  color: black;
+  background: var(--card-light);
+  color: var(--primary-color);
   border-radius: 8px;
   box-shadow: 0 8px 20px rgba(0,0,0,0.1);
   padding: 10px;
   display: flex;
   flex-direction: column;
   gap: 8px;
+  z-index: 1000;
 }
 
 .dropdown button {
@@ -86,8 +88,52 @@
   text-align: left;
   cursor: pointer;
   border-radius: 6px;
+  color: var(--primary-color);
+  font-weight: 500;
+  transition: background 0.2s;
 }
 
 .dropdown button:hover {
-  background: #f0f0f0;
+  background: #E0E7FF;
+}
+
+.admin-btn {
+  background: rgba(255, 255, 255, 0.15);
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  color: white;
+  padding: 8px 16px;
+  border-radius: 8px;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s;
+  margin-left: 10px;
+}
+
+.admin-btn:hover {
+  background: rgba(255, 255, 255, 0.25);
+}
+
+/* Dark Mode Navbar */
+:host-context(.dark-mode) .navbar {
+  background: var(--dark-card);
+  border-bottom: 1px solid var(--dark-border);
+}
+
+:host-context(.dark-mode) .dropdown {
+  background: var(--dark-card);
+  color: var(--text-dark);
+}
+
+:host-context(.dark-mode) .dropdown button {
+  color: var(--text-dark);
+}
+
+:host-context(.dark-mode) .dropdown button:hover {
+  background: var(--dark-border);
+}
+
+:host-context(.dark-mode) .admin-btn {
+  border-color: var(--dark-accent);
+  color: var(--dark-accent);
 }

@@ -1,0 +1,108 @@
+.admin-wrapper {
+  padding: 40px;
+  max-width: 1200px;
+  margin: 0 auto;
+  min-height: 100vh;
+  background-color: var(--bg-light);
+}
+
+.page-title {
+  margin: 0;
+  font-size: 28px;
+  font-weight: 700;
+  color: var(--primary-color);
+}
+
+.admin-card {
+  background: var(--card-light);
+  padding: 32px;
+  border-radius: 12px;
+  border: 1px solid #E2E8F0;
+  box-shadow: 0 4px 6px -1px rgba(0,0,0,0.05);
+}
+
+.card-title {
+  margin-top: 0;
+  color: var(--primary-color);
+  font-size: 20px;
+  font-weight: 600;
+}
+
+.card-subtitle {
+  color: var(--text-muted);
+  font-size: 15px;
+  line-height: 1.6;
+}
+
+.future-feature {
+  margin-top: 24px;
+  padding: 16px;
+  background: #F8FAFC;
+  border-radius: 8px;
+  border: 1px dashed #CBD5E1;
+}
+
+.future-feature p {
+  margin: 0;
+  color: var(--text-muted);
+}
+
+/* Dark Mode */
+:host-context(.dark-mode) .admin-wrapper {
+  background-color: var(--dark-bg);
+}
+
+:host-context(.dark-mode) .page-title {
+  color: var(--text-dark);
+}
+
+:host-context(.dark-mode) .admin-card {
+  background-color: var(--dark-card);
+  border-color: var(--dark-border);
+}
+
+:host-context(.dark-mode) .card-title {
+  color: var(--text-dark);
+}
+
+:host-context(.dark-mode) .card-subtitle {
+  color: var(--text-dark-muted);
+}
+
+:host-context(.dark-mode) .future-feature {
+  background-color: var(--dark-border);
+  border-color: var(--dark-accent);
+}
+
+:host-context(.dark-mode) .future-feature p {
+  color: var(--text-dark-muted);
+}
+
+/* Icon Button */
+.icon-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  border: 1px solid transparent;
+  background-color: transparent;
+  color: var(--primary-color);
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.icon-btn:hover {
+  background-color: #E0E7FF;
+  color: var(--primary-color);
+}
+
+:host-context(.dark-mode) .icon-btn {
+  color: var(--dark-accent);
+}
+
+:host-context(.dark-mode) .icon-btn:hover {
+  background-color: #3F3F46;
+  color: var(--dark-accent);
+}

@@ -4,27 +4,22 @@
   </div>
 
   <div class="navbar-right">
+    <button class="dark-toggle" (click)="toggleDarkMode()">🌙</button>
 
-    <!-- Dark Mode Button -->
-    <button class="dark-toggle" (click)="toggleDarkMode()">
-      🌙
-    </button>
-
-    <!-- User Menu -->
     <div class="user-menu" (click)="toggleDropdown()">
       <div class="avatar">{{ userInitial }}</div>
       <span class="caret">▼</span>
     </div>
 
-    <!-- Dropdown -->
+    <div class="dropdown-backdrop" *ngIf="isDropdownOpen" (click)="closeDropdown()"></div>
+
     <div class="dropdown" *ngIf="isDropdownOpen">
       <button (click)="goToProfile()">Profile</button>
       <button (click)="logout()">Logout</button>
     </div>
 
-    <button *ngIf="authService.isAdmin()" (click)="router.navigate(['/admin'])">
+    <button *ngIf="authService.isAdmin()" (click)="router.navigate(['/admin'])" class="admin-btn">
       Admin Panel
     </button>
-
   </div>
 </nav>

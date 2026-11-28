@@ -1,21 +1,47 @@
-:host {
-  display: block;
+/* Modernize the dialog container */
+::ng-deep .mat-mdc-dialog-container .mdc-dialog__surface {
+  border-radius: 16px !important; /* Rounder corners */
+  padding: 0 !important;         /* Remove default padding so our wrapper controls it */
+  box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25) !important; /* Deeper shadow */
 }
 
-::ng-deep .mat-mdc-dialog-container {
-  padding: 24px !important;
+.task-dialog-wrapper {
+  padding: 32px; /* More breathing room */
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  background: #ffffff;
 }
 
-.task-dialog {
-  width: 100%;
-}
-
-mat-dialog-content {
+.dialog-header {
   display: flex;
-  flex-direction: column;
-  gap: 20px;
-  max-height: 65vh;
-  overflow-y: auto;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 24px;
+}
+
+.dialog-header h2 {
+  margin: 0;
+  font-size: 22px;
+  font-weight: 700;
+  color: #111827;
+  letter-spacing: -0.5px;
+}
+
+.close-btn {
+  background: #f3f4f6;
+  border: none;
+  cursor: pointer;
+  color: #6b7280;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 8px;
+  border-radius: 50%;
+  transition: all 0.2s;
+}
+
+.close-btn:hover {
+  background-color: #e5e7eb;
+  color: #111827;
 }
 
 .task-form {
@@ -24,24 +50,108 @@ mat-dialog-content {
   gap: 20px;
 }
 
-.full-width {
-  width: 100%;
+.form-group {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
 }
 
 .form-row {
   display: flex;
-  gap: 16px;
+  gap: 20px;
 }
 
-@media (max-width: 600px) {
-  .form-row {
-    flex-direction: column;
-  }
+.form-row .form-group {
+  flex: 1;
 }
 
-mat-dialog-actions {
-  margin-top: 16px;
+label {
+  font-size: 13px;
+  font-weight: 600;
+  color: #374151;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.required {
+  color: #ef4444;
+}
+
+.custom-input {
+  width: 100%;
+  padding: 12px 16px;
+  border: 2px solid #e5e7eb; /* Thicker, softer border */
+  border-radius: 10px;       /* Rounder inputs */
+  font-size: 15px;
+  color: #111827;
+  outline: none;
+  box-sizing: border-box;
+  font-family: inherit;
+  background-color: #f9fafb; /* Very light grey background */
+  transition: all 0.2s;
+}
+
+.custom-input:focus {
+  background-color: #ffffff; /* White on focus */
+  border-color: #6366f1;     /* Indigo border */
+  box-shadow: 0 0 0 4px rgba(99, 102, 241, 0.1);
+}
+
+textarea.custom-input {
+  resize: vertical;
+  min-height: 100px;
+}
+
+.error-text {
+  color: #ef4444;
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.dialog-actions {
   display: flex;
   justify-content: flex-end;
   gap: 12px;
+  margin-top: 32px;
+}
+
+.btn-cancel {
+  padding: 12px 20px;
+  background: white;
+  border: 1px solid #d1d5db;
+  border-radius: 10px;
+  font-size: 14px;
+  font-weight: 600;
+  color: #374151;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.btn-cancel:hover {
+  background: #f3f4f6;
+}
+
+.btn-save {
+  padding: 12px 24px;
+  background: #6366f1;
+  border: none;
+  border-radius: 10px;
+  font-size: 14px;
+  font-weight: 600;
+  color: white;
+  cursor: pointer;
+  transition: all 0.2s;
+  box-shadow: 0 4px 6px -1px rgba(99, 102, 241, 0.4);
+}
+
+.btn-save:hover:not(:disabled) {
+  background: #4f46e5;
+  transform: translateY(-1px);
+}
+
+.btn-save:disabled {
+  background: #a5b4fc;
+  cursor: not-allowed;
+  box-shadow: none;
+  opacity: 0.7;
 }

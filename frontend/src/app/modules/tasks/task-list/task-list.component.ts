@@ -1,14 +1,16 @@
 ﻿import { Component, OnInit } from '@angular/core';
-import { CommonModule } from '@angular/common';
+import { CommonModule, Location } from '@angular/common'; 
 import { FormsModule } from '@angular/forms';
 import { DragDropModule, CdkDragDrop } from '@angular/cdk/drag-drop';
 import { MatDialog } from '@angular/material/dialog';
+import { MatIconModule } from '@angular/material/icon';
+import { MatSnackBar, MatSnackBarModule } from '@angular/material/snack-bar'; 
 import { CalendarComponent } from '../../calendar/calendar.component';
 import { combineLatest } from 'rxjs';
-import { AuthService } from 'src/app/core/services/auth.service';
 
 import { TaskService, Task, TaskStatus } from '../../../services/task.service';
 import { TaskDialogComponent } from '../../../shared/dialogs/task-dialog.component';
+import { AuthService } from '../../../core/services/auth.service'; // 👈 ADD THIS
 
 @Component({
   selector: 'app-task-list',
@@ -17,50 +19,48 @@ import { TaskDialogComponent } from '../../../shared/dialogs/task-dialog.compone
     CommonModule,
     FormsModule,
     DragDropModule,
-    CalendarComponent
+    CalendarComponent,
+    MatIconModule,
+    MatSnackBarModule 
   ],
   templateUrl: './task-list.component.html',
   styleUrls: ['./task-list.component.scss']
 })
 export class TaskListComponent implements OnInit {
-  isAdmin: boolean = false;
 
   todoTasks: Task[] = [];
   inProgressTasks: Task[] = [];
   completedTasks: Task[] = [];
 
   selectedDate: string | null = null;
-
-  // 🔍 Search + Sort
   searchTerm: string = '';
   sortBy: string = 'createdAt';
 
   constructor(
-    private authService: AuthService,
     private taskService: TaskService,
-    private dialog: MatDialog
+    private dialog: MatDialog,
+    private location: Location,
+    private snackBar: MatSnackBar,
+    public authService: AuthService // 👈 INJECT AuthService (make it public!)
   ) {}
 
+  goBack(): void {
+    this.location.back(); 
+  }
+
   ngOnInit(): void {
-    this.isAdmin = this.authService.getUserRole() === 'admin';
-  
     combineLatest([
       this.taskService.tasks$,
       this.taskService.selectedDate$
     ]).subscribe(([tasks, date]) => {
 
       this.selectedDate = date;
-
       let filtered = [...tasks];
 
-      // 1️⃣ Date Filter
       if (date) {
-        filtered = filtered.filter(t =>
-          t.dueDate?.startsWith(date)
-        );
+        filtered = filtered.filter(t => t.dueDate?.startsWith(date));
       }
 
-      // 2️⃣ Search Filter
       if (this.searchTerm.trim()) {
         const term = this.searchTerm.toLowerCase();
         filtered = filtered.filter(t =>
@@ -69,39 +69,33 @@ export class TaskListComponent implements OnInit {
         );
       }
 
-      // 3️⃣ Sorting
       filtered = this.sortTasks(filtered);
 
-      // 4️⃣ Split by status
       this.todoTasks = filtered.filter(t => t.status === 'todo');
       this.inProgressTasks = filtered.filter(t => t.status === 'in-progress');
       this.completedTasks = filtered.filter(t => t.status === 'completed');
     });
 
-    this.taskService.loadTasks().subscribe();
+    this.taskService.loadTasks().subscribe({
+      error: (err) => this.showToast('Failed to load tasks', 'error')
+    });
   }
 
   private sortTasks(tasks: Task[]): Task[] {
-
     switch (this.sortBy) {
-
       case 'dueDate':
         return [...tasks].sort((a, b) =>
-          new Date(a.dueDate || 0).getTime() -
-          new Date(b.dueDate || 0).getTime()
+          new Date(a.dueDate || 0).getTime() - new Date(b.dueDate || 0).getTime()
         );
-
       case 'priority':
         const priorityOrder: any = { high: 1, medium: 2, low: 3 };
         return [...tasks].sort((a, b) =>
           priorityOrder[a.priority] - priorityOrder[b.priority]
         );
-
       case 'createdAt':
       default:
         return [...tasks].sort((a, b) =>
-          new Date(b.createdAt || 0).getTime() -
-          new Date(a.createdAt || 0).getTime()
+          new Date(b.createdAt || 0).getTime() - new Date(a.createdAt || 0).getTime()
         );
     }
   }
@@ -122,7 +116,10 @@ export class TaskListComponent implements OnInit {
         priority: result.priority || 'medium'
       };
 
-      this.taskService.addTask(newTask).subscribe();
+      this.taskService.addTask(newTask).subscribe({
+        next: () => this.showToast('Task created successfully', 'success'),
+        error: (err) => this.showToast('Failed to create task.', 'error')
+      });
     });
   }
 
@@ -135,7 +132,10 @@ export class TaskListComponent implements OnInit {
 
     dialogRef.afterClosed().subscribe(result => {
       if (result) {
-        this.taskService.updateTask(task._id, result);
+        this.taskService.updateTask(task._id, result).subscribe({
+          next: () => this.showToast('Task updated successfully', 'success'),
+          error: (err) => this.showToast('Failed to update task.', 'error')
+        });
       }
     });
   }
@@ -144,16 +144,32 @@ export class TaskListComponent implements OnInit {
     if (event.previousContainer === event.container) return;
 
     const task = event.previousContainer.data[event.previousIndex];
-    this.taskService.updateTaskStatus(task._id, newStatus);
+    
+    this.taskService.updateTaskStatus(task._id, newStatus).subscribe({
+      next: () => this.showToast('Task moved successfully', 'success'),
+      error: (err) => this.showToast('Failed to move task. Reverted.', 'error')
+    });
   }
 
   deleteTask(id: string): void {
     if (!confirm('Are you sure you want to delete this task?')) return;
-    this.taskService.deleteTask(id);
+    
+    this.taskService.deleteTask(id).subscribe({
+      next: () => this.showToast('Task deleted successfully', 'success'),
+      error: (err) => this.showToast('Failed to delete task.', 'error')
+    });
   }
 
-  // 🔁 Trigger filter when search/sort changes
-  triggerFilter(): void {
-    this.taskService.tasks$.subscribe(); // forces recompute
+  private showToast(message: string, type: 'success' | 'error' | 'info'): void {
+    let panelClass = 'info-snackbar';
+    if (type === 'success') panelClass = 'success-snackbar';
+    if (type === 'error') panelClass = 'error-snackbar';
+
+    this.snackBar.open(message, 'Close', {
+      duration: 3000,
+      horizontalPosition: 'right',
+      verticalPosition: 'bottom',
+      panelClass: [panelClass]
+    });
   }
 }

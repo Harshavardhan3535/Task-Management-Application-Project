@@ -1,55 +1,62 @@
-<div class="task-dialog">
-  <h2 mat-dialog-title>
-    <mat-icon>{{ data.isEdit ? 'edit' : 'add' }}</mat-icon>
-    {{ data.isEdit ? 'Edit Task' : 'Create New Task' }}
-</h2>
+<div class="task-dialog-wrapper">
+  
+  <div class="dialog-header">
+    <h2>{{ data.isEdit ? 'Edit Task' : 'Create New Task' }}</h2>
+    <button class="close-btn" (click)="onCancel()">
+      <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+    </button>
+  </div>
 
-  <mat-dialog-content>
-    <form [formGroup]="taskForm" class="task-form">
-      <mat-form-field appearance="outline" class="full-width">
-        <mat-label>Task Title</mat-label>
-        <input matInput formControlName="title" />
-      </mat-form-field>
+  <form [formGroup]="taskForm" class="task-form">
+    
+    <!-- Task Title -->
+    <div class="form-group">
+      <label>Task Title <span class="required">*</span></label>
+      <input class="custom-input" type="text" formControlName="title" placeholder="e.g., Design homepage">
+      <div class="error-text" *ngIf="taskForm.get('title')?.invalid && taskForm.get('title')?.touched">
+        Title is required (minimum 3 characters).
+      </div>
+    </div>
 
-      <mat-form-field appearance="outline" class="full-width">
-        <mat-label>Description</mat-label>
-        <textarea matInput rows="3" formControlName="description"></textarea>
-      </mat-form-field>
+    <!-- Description -->
+    <div class="form-group">
+      <label>Description</label>
+      <textarea class="custom-input" rows="3" formControlName="description" placeholder="Describe the task..."></textarea>
+    </div>
 
-      <div class="form-row">
-        <mat-form-field appearance="outline" class="full-width">
-          <mat-label>Priority</mat-label>
-          <mat-select formControlName="priority">
-            <mat-option value="low">Low</mat-option>
-            <mat-option value="medium">Medium</mat-option>
-            <mat-option value="high">High</mat-option>
-          </mat-select>
-        </mat-form-field>
-
-        <mat-form-field appearance="outline" class="full-width">
-          <mat-label>Status</mat-label>
-          <mat-select formControlName="status">
-            <mat-option value="todo">To Do</mat-option>
-            <mat-option value="in-progress">In Progress</mat-option>
-            <mat-option value="completed">Completed</mat-option>
-          </mat-select>
-        </mat-form-field>
+    <!-- Priority & Status -->
+    <div class="form-row">
+      <div class="form-group">
+        <label>Priority</label>
+        <select class="custom-input" formControlName="priority">
+          <option value="low">Low</option>
+          <option value="medium">Medium</option>
+          <option value="high">High</option>
+        </select>
       </div>
 
-      <mat-form-field appearance="outline" class="full-width">
-        <mat-label>Due Date</mat-label>
-        <input matInput [matDatepicker]="picker" formControlName="dueDate" />
-        <mat-datepicker-toggle matSuffix [for]="picker"></mat-datepicker-toggle>
-        <mat-datepicker #picker></mat-datepicker>
-      </mat-form-field>
+      <div class="form-group">
+        <label>Status</label>
+        <select class="custom-input" formControlName="status">
+          <option value="todo">To Do</option>
+          <option value="in-progress">In Progress</option>
+          <option value="completed">Completed</option>
+        </select>
+      </div>
+    </div>
 
-    </form>
-  </mat-dialog-content>
+    <!-- Due Date -->
+    <div class="form-group">
+      <label>Due Date</label>
+      <input class="custom-input" type="date" formControlName="dueDate">
+    </div>
 
-  <mat-dialog-actions alignment="end">
-    <button mat-button (click)="onCancel()">Cancel</button>
-    <button mat-raised-button color="primary" (click)="onSave()" [disabled]="taskForm.invalid">
+  </form>
+
+  <div class="dialog-actions">
+    <button class="btn-cancel" (click)="onCancel()">Cancel</button>
+    <button class="btn-save" (click)="onSave()" [disabled]="taskForm.invalid">
       {{ data.isEdit ? 'Update Task' : 'Create Task' }}
     </button>
-  </mat-dialog-actions>
+  </div>
 </div>

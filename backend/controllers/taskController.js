@@ -10,11 +10,8 @@ exports.createTask = async (req, res) => {
       status: req.body.status?.toLowerCase() || "todo",
       priority: req.body.priority?.toLowerCase() || "medium",
       dueDate: req.body.dueDate,
-
-      // 🔥 CRITICAL FIX
       user: req.userId
     });
-
     res.status(201).json(task);
   } catch (error) {
     res.status(400).json({ message: error.message });
@@ -25,12 +22,10 @@ exports.createTask = async (req, res) => {
 // @route   GET /api/tasks
 exports.getTasks = async (req, res) => {
   try {
-    const { status, priority, search, page = 1, limit = 5 } = req.query;
+    const { status, priority, search, page, limit } = req.query;
 
-    const query =
-      req.userRole === "admin"
-        ? {}
-        : { user: req.userId };
+    // Admin sees all tasks, user sees only their own
+    const query = req.userRole === "admin" ? {} : { user: req.userId };
 
     if (status) query.status = status;
     if (priority) query.priority = priority;
@@ -42,73 +37,74 @@ exports.getTasks = async (req, res) => {
       ];
     }
 
-    const tasks = await Task.find(query)
-      .skip((page - 1) * limit)
-      .limit(Number(limit))
+    // 👇 START FIX: Only paginate if explicitly requested
+    let tasksQuery = Task.find(query)
+      .populate("user", "name email")
       .sort({ createdAt: -1 });
 
+    if (page && limit) {
+      tasksQuery = tasksQuery
+        .skip((Number(page) - 1) * Number(limit))
+        .limit(Number(limit));
+    }
+
+    const tasks = await tasksQuery;
     const total = await Task.countDocuments(query);
 
     res.status(200).json({
       total,
-      page: Number(page),
-      pages: Math.ceil(total / limit),
+      page: page ? Number(page) : 1,
+      pages: limit ? Math.ceil(total / Number(limit)) : 1,
       tasks
     });
-
   } catch (error) {
     res.status(500).json({ message: error.message });
   }
 };
 
-// @desc    Update task
+// @desc    Update task (Edit Modal)
 // @route   PUT /api/tasks/:id
 exports.updateTask = async (req, res) => {
   try {
+    const { title, description, status, priority, dueDate } = req.body;
+
+    const updateData = { title, description, status, priority, dueDate };
+
+    // Remove undefined fields
+    Object.keys(updateData).forEach(key => updateData[key] === undefined && delete updateData[key]);
+
+    // Admin can update any task, user can only update their own
+    const query = req.userRole === "admin" 
+      ? { _id: req.params.id } 
+      : { _id: req.params.id, user: req.userId };
+
     const task = await Task.findOneAndUpdate(
-      { _id: req.params.id, user: req.userId },
-      { status: req.body.status },
-      { new: true }
+      query,
+      updateData,
+      { new: true, runValidators: true }
     );
-    
+
     if (!task) {
-      return res.status(404).json({ message: "Task not found" });
+      return res.status(404).json({ message: "Task not found or unauthorized" });
     }
-    
+
     res.json(task);
   } catch (error) {
     res.status(400).json({ message: error.message });
   }
 };
 
-// @desc    Delete task
-// @route   DELETE /api/tasks/:id
-// @desc    Delete task
-// @route   DELETE /api/tasks/:id
-exports.deleteTask = async (req, res) => {
-  try {
-    const task = await Task.findOneAndDelete({
-      _id: req.params.id,
-      user: req.userId
-    });
-
-    if (!task) {
-      return res.status(404).json({ message: "Task not found" });
-    }
-
-    res.status(200).json({ message: "Task deleted successfully" });
-  } catch (error) {
-    res.status(400).json({ message: error.message });
-  }
-};
-
-
-// @desc    Update task status (drag & drop)
+// @desc    Update task status (Drag & Drop)
 // @route   PATCH /api/tasks/:id/status
 exports.updateTaskStatus = async (req, res) => {
   try {
+    // Admin can move any task, user can only move their own
+    const query = req.userRole === "admin" 
+      ? { _id: req.params.id } 
+      : { _id: req.params.id, user: req.userId };
+
     const task = await Task.findOneAndUpdate(
-      { _id: req.params.id, user: req.userId },
+      query,
       { status: req.body.status },
       { new: true }
     );
@@ -117,6 +113,27 @@ exports.updateTaskStatus = async (req, res) => {
       return res.status(404).json({ message: "Task not found" });
     }
     res.status(200).json(task);
+  } catch (error) {
+    res.status(400).json({ message: error.message });
+  }
+};
+
+// @desc    Delete task
+// @route   DELETE /api/tasks/:id
+exports.deleteTask = async (req, res) => {
+  try {
+    // Admin can delete any task, user can only delete their own
+    const query = req.userRole === "admin" 
+      ? { _id: req.params.id } 
+      : { _id: req.params.id, user: req.userId };
+
+    const task = await Task.findOneAndDelete(query);
+
+    if (!task) {
+      return res.status(404).json({ message: "Task not found or unauthorized" });
+    }
+
+    res.status(200).json({ message: "Task deleted successfully" });
   } catch (error) {
     res.status(400).json({ message: error.message });
   }

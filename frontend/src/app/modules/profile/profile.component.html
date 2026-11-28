@@ -1,22 +1,83 @@
 <div class="profile-wrapper">
-
   <div class="profile-container">
-
-    <h2>My Profile</h2>
-
-    <div class="profile-card">
-      <p><strong>Name:</strong> {{ user?.name }}</p>
-      <p><strong>Email:</strong> {{ user?.email }}</p>
-      <p><strong>Role:</strong> {{ user?.role }}</p>
-      <p><strong>Total Tasks:</strong> {{ taskCount }}</p>
+    <!-- Header -->
+    <div class="header-actions" style="display: flex; align-items: center; gap: 16px; margin-bottom: 24px;">
+      <button class="icon-btn" (click)="goBack()" title="Go Back">
+        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <line x1="19" y1="12" x2="5" y2="12"></line>
+          <polyline points="12 19 5 12 12 5"></polyline>
+        </svg>
+      </button>
+      <h2 style="margin: 0; font-size: 24px; font-weight: 700; letter-spacing: -0.5px;">My Profile</h2>
     </div>
 
+    <!-- Profile Card -->
+    <div class="profile-card">
+      
+      <!-- View Mode -->
+      <div *ngIf="!isEditing">
+        <div class="avatar-section">
+          <div class="avatar-circle">{{ user?.name?.charAt(0) | uppercase }}</div>
+          <h3>{{ user?.name }}</h3>
+          <p class="role-badge">{{ user?.role | uppercase }}</p>
+        </div>
+
+        <div class="info-grid">
+          <div class="info-item">
+            <span class="label">Email</span>
+            <span class="value">{{ user?.email }}</span>
+          </div>
+          <div class="info-item">
+            <span class="label">Account Role</span>
+            <span class="value">{{ user?.role | titlecase }}</span>
+          </div>
+        </div>
+
+        <button class="edit-btn" (click)="toggleEdit()">Edit Profile</button>
+      </div>
+
+      <!-- Edit Mode -->
+      <div *ngIf="isEditing">
+        <h3>Edit Profile</h3>
+        <div class="form-group">
+          <label>Full Name</label>
+          <input class="custom-input" type="text" [(ngModel)]="editForm.name">
+        </div>
+        <div class="form-group">
+          <label>Email</label>
+          <input class="custom-input" type="email" [(ngModel)]="editForm.email">
+        </div>
+        <div class="edit-actions">
+          <button class="btn-cancel" (click)="toggleEdit()">Cancel</button>
+          <button class="btn-save" (click)="saveProfile()">Save Changes</button>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- Task Statistics -->
+    <div class="stats-section">
+      <h3>Task Overview</h3>
+      <div class="stats-grid">
+        <div class="stat-card">
+          <span class="stat-value">{{ taskStats.total }}</span>
+          <span class="stat-label">Total Tasks</span>
+        </div>
+        <div class="stat-card success">
+          <span class="stat-value">{{ taskStats.completed }}</span>
+          <span class="stat-label">Completed</span>
+        </div>
+        <div class="stat-card warning">
+          <span class="stat-value">{{ taskStats.pending }}</span>
+          <span class="stat-label">Pending</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Logout Button (Remove if handled in Navbar) -->
     <div class="profile-actions">
-      <button class="logout-btn" (click)="logout()">
-        Logout
-      </button>
+      <button class="logout-btn" (click)="logout()">Logout</button>
     </div>
 
   </div>
-
 </div>

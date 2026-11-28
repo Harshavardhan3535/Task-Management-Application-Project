@@ -1,160 +1,114 @@
 import { Component } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
+import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { AuthService } from '../../../core/services/auth.service';
 
 @Component({
-  styleUrls: [
-    '../../../shared/styles/auth.styles.scss',
-    './register.component.css'
-  ],
   selector: 'app-register',
   standalone: true,
   imports: [CommonModule, ReactiveFormsModule, RouterLink],
   template: `
     <div class="auth-wrapper">
       <div class="auth-card">
-        <h2>Task Manager</h2>
-        <p class="subtitle">Create your account</p>
+        <h2>Create Account</h2>
+        <p class="subtitle">Join Task Manager to organize your work</p>
+        
+        <form [formGroup]="registerForm" (ngSubmit)="onSubmit()">
+          
+          <div style="margin-bottom: 20px;">
+            <label>Full Name</label>
+            <input class="auth-input" type="text" formControlName="name" placeholder="John Doe" autocomplete="name">
+            <div class="error-text" *ngIf="name?.invalid && name?.touched">Name is required.</div>
+          </div>
 
-        <form [formGroup]="form" (ngSubmit)="register()">
-          <input
-            class="auth-input"
-            type="text"
-            placeholder="Name"
-            formControlName="name"
-          />
-
-          <input
-            class="auth-input"
-            type="email"
-            placeholder="Email"
-            formControlName="email"
-          />
-
-          <input
-            class="auth-input"
-            type="password"
-            placeholder="Password"
-            formControlName="password"
-          />
-
-          <button class="auth-button" type="submit">
-            Register
+          <div style="margin-bottom: 20px;">
+            <label>Email</label>
+            <input class="auth-input" type="email" formControlName="email" placeholder="you@example.com" autocomplete="email">
+            <div class="error-text" *ngIf="email?.invalid && email?.touched">
+              <span *ngIf="email?.errors?.['required']">Email is required.</span>
+              <span *ngIf="email?.errors?.['email']">Enter a valid email address.</span>
+            </div>
+          </div>
+          
+          <div style="margin-bottom: 20px;">
+            <label>Password</label>
+            <div class="password-wrapper">
+              <input class="auth-input" [type]="showPassword ? 'text' : 'password'" formControlName="password" placeholder="Create a strong password" autocomplete="new-password">
+              <button type="button" class="eye-btn" (click)="togglePassword()">
+                <svg *ngIf="!showPassword" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle></svg>
+                <svg *ngIf="showPassword" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"></path><line x1="1" y1="1" x2="23" y2="23"></line></svg>
+              </button>
+            </div>
+            
+            <div class="password-req" *ngIf="password?.value">
+              <span [class.valid]="hasLength()">✓ At least 8 characters</span>
+              <span [class.valid]="hasUpperCase()">✓ One uppercase letter</span>
+              <span [class.valid]="hasNumber()">✓ One number</span>
+            </div>
+          </div>
+          
+          <button style="width: 100%; padding: 14px; background: var(--primary-color); color: white; border: none; border-radius: 8px; font-size: 15px; font-weight: 600; cursor: pointer;" 
+          type="submit"  
+          [disabled]="registerForm.invalid || loading">
+          {{ loading ? 'Creating Account...' : 'Register' }}
           </button>
         </form>
-
-        <p class="switch-text">
-          Already have an account?
-          <a routerLink="/login">Login</a>
-        </p>
+        
+        <div class="switch-text">
+          Already have an account? <a routerLink="/login">Sign in</a>
+        </div>
       </div>
     </div>
   `,
-  styles: [`
-    .auth-wrapper {
-      min-height: 100vh;
-      display: flex;
-      justify-content: center;
-      align-items: center;
-      background: linear-gradient(135deg, #667eea, #764ba2);
-    }
-
-    .auth-card {
-      background: #fff;
-      padding: 40px;
-      border-radius: 14px;
-      width: 100%;
-      max-width: 420px;
-      box-shadow: 0 20px 60px rgba(0,0,0,0.25);
-      text-align: center;
-    }
-
-    h2 {
-      margin-bottom: 6px;
-      font-size: 28px;
-    }
-
-    .subtitle {
-      margin-bottom: 24px;
-      color: #666;
-    }
-
-    .auth-input {
-      width: 100%;
-      padding: 14px 16px;
-      margin-bottom: 18px;
-      border-radius: 8px;
-      border: 1px solid #ddd;
-      font-size: 16px;
-      box-sizing: border-box;
-      outline: none;
-    }
-
-    .auth-input:focus {
-      border-color: #667eea;
-    }
-
-    .auth-button {
-      width: 100%;
-      padding: 14px;
-      background: #667eea;
-      color: #fff;
-      border: none;
-      border-radius: 8px;
-      font-size: 16px;
-      font-weight: 500;
-      cursor: pointer;
-      margin-top: 10px;
-    }
-
-    .auth-button:hover {
-      background: #5a67d8;
-    }
-
-    .switch-text {
-      margin-top: 22px;
-      font-size: 14px;
-      color: #555;
-    }
-
-    .switch-text a {
-      color: #667eea;
-      text-decoration: none;
-      font-weight: 500;
-    }
-  `]
+  styleUrls: ['../../../shared/styles/auth.styles.scss']
 })
-
 export class RegisterComponent {
-  error = '';
+  registerForm: FormGroup;
+  loading = false;
+  errorMessage = '';
+  showPassword = false;
 
-  form = this.fb.group({
-    name: ['', Validators.required],
-    email: ['', [Validators.required, Validators.email]],
-    password: ['', Validators.required]
-  });
+  constructor(private fb: FormBuilder, private router: Router, private authService: AuthService) {
+    this.registerForm = this.fb.group({
+      name: ['', Validators.required],
+      email: ['', [Validators.required, Validators.email]],
+      password: ['', [
+        Validators.required, 
+        Validators.minLength(8), 
+        Validators.pattern(/^(?=.*[A-Z])(?=.*\d).+$/)
+      ]]
+    });
+  }
 
-  constructor(
-    private fb: FormBuilder,
-    private auth: AuthService,
-    private router: Router
-  ) {}
+  togglePassword() { this.showPassword = !this.showPassword; }
 
-  register() {
-    if (this.form.invalid) return;
-    
-    this.auth.register(this.form.value).subscribe({
-      next: (res: any) => {
-        // 🔁 Redirect to verify-email page
-        this.router.navigate(['/verify-email'], {
-          queryParams: { email: res.email }
-        });
+  hasLength() { return this.registerForm.get('password')?.value?.length >= 8; }
+  hasUpperCase() { return /[A-Z]/.test(this.registerForm.get('password')?.value); }
+  hasNumber() { return /\d/.test(this.registerForm.get('password')?.value); }
+
+  onSubmit(): void {
+    if (this.registerForm.invalid) return;
+    this.loading = true;
+    this.errorMessage = '';
+
+    this.authService.register(this.registerForm.value).subscribe({
+      next: (res) => {
+        this.router.navigate(['/verify-email'], { queryParams: { email: this.registerForm.value.email } });
+        this.loading = false;
       },
-      error: err => {
-        alert(err.error?.message || 'Registration failed');
+      error: (err) => {
+        this.loading = false;
+        if (err.status === 0) {
+          this.errorMessage = 'Unable to connect. Check your internet connection.';
+        } else {
+          this.errorMessage = err.error?.message || 'Registration failed. Try a different email.';
+        }
       }
     });
   }
+
+  get name() { return this.registerForm.get('name'); }
+  get email() { return this.registerForm.get('email'); }
+  get password() { return this.registerForm.get('password'); }
 }

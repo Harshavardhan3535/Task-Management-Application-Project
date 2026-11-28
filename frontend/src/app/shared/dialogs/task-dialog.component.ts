@@ -1,47 +1,25 @@
 ﻿import { Component, Inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { FormsModule, ReactiveFormsModule, FormBuilder, FormGroup, Validators } from '@angular/forms';
-
-// Angular Material imports
+import { ReactiveFormsModule, FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { MatDialogModule, MatDialogRef, MAT_DIALOG_DATA } from '@angular/material/dialog';
-import { MatFormFieldModule } from '@angular/material/form-field';
-import { MatInputModule } from '@angular/material/input';
-import { MatSelectModule } from '@angular/material/select';
-import { MatDatepickerModule } from '@angular/material/datepicker';
-import { MatNativeDateModule } from '@angular/material/core';
-import { MatButtonModule } from '@angular/material/button';
-import { MatIconModule } from '@angular/material/icon';
 
-// Task types
 export interface TaskDialogData {
-  id?: number;
+  id?: string;
   title?: string;
   description?: string;
   status?: 'todo' | 'in-progress' | 'completed';
   priority?: 'low' | 'medium' | 'high';
-  dueDate?: Date;
+  dueDate?: string | Date;
   isEdit?: boolean;
 }
 
 @Component({
   selector: 'app-task-dialog',
   standalone: true,
-  imports: [
-    CommonModule,
-    ReactiveFormsModule,
-    MatDialogModule,
-    MatFormFieldModule,
-    MatInputModule,
-    MatSelectModule,
-    MatDatepickerModule,
-    MatNativeDateModule,
-    MatButtonModule,
-    MatIconModule
-  ],
+  imports: [CommonModule, ReactiveFormsModule, MatDialogModule],
   templateUrl: './task-dialog.component.html',
   styleUrls: ['./task-dialog.component.scss']
 })
-
 export class TaskDialogComponent {
   taskForm: FormGroup;
 
@@ -52,12 +30,19 @@ export class TaskDialogComponent {
   ) {
     this.dialogRef.disableClose = true;
 
+    // Format the date to YYYY-MM-DD for the standard HTML date input
+    let formattedDate = '';
+    if (data.dueDate) {
+      const d = new Date(data.dueDate);
+      formattedDate = d.toISOString().split('T')[0];
+    }
+
     this.taskForm = this.fb.group({
       title: [data.title || '', [Validators.required, Validators.minLength(3)]],
       description: [data.description || ''],
-      priority: [data.priority || 'medium'],
-      status: [data.status || 'todo'],
-      dueDate: [data.dueDate || new Date()]
+      priority: [data.priority || 'medium', Validators.required],
+      status: [data.status || 'todo', Validators.required],
+      dueDate: [formattedDate]
     });
   }
 
@@ -67,11 +52,15 @@ export class TaskDialogComponent {
 
   onSave(): void {
     if (this.taskForm.valid) {
-      const result = {
-        id: this.data.id,
+      this.dialogRef.close({
+        ...this.data,
         ...this.taskForm.value
-      };
-      this.dialogRef.close(result);
+      });
+    } else {
+      // Trigger validation styling for all fields
+      Object.keys(this.taskForm.controls).forEach(key => {
+        this.taskForm.get(key)?.markAsTouched();
+      });
     }
   }
 }
