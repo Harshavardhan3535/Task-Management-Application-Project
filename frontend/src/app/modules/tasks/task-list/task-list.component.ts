@@ -5,6 +5,7 @@ import { DragDropModule, CdkDragDrop } from '@angular/cdk/drag-drop';
 import { MatDialog } from '@angular/material/dialog';
 import { CalendarComponent } from '../../calendar/calendar.component';
 import { combineLatest } from 'rxjs';
+import { AuthService } from 'src/app/core/services/auth.service';
 
 import { TaskService, Task, TaskStatus } from '../../../services/task.service';
 import { TaskDialogComponent } from '../../../shared/dialogs/task-dialog.component';
@@ -22,6 +23,7 @@ import { TaskDialogComponent } from '../../../shared/dialogs/task-dialog.compone
   styleUrls: ['./task-list.component.scss']
 })
 export class TaskListComponent implements OnInit {
+  isAdmin: boolean = false;
 
   todoTasks: Task[] = [];
   inProgressTasks: Task[] = [];
@@ -34,12 +36,14 @@ export class TaskListComponent implements OnInit {
   sortBy: string = 'createdAt';
 
   constructor(
+    private authService: AuthService,
     private taskService: TaskService,
     private dialog: MatDialog
   ) {}
 
   ngOnInit(): void {
-
+    this.isAdmin = this.authService.getUserRole() === 'admin';
+  
     combineLatest([
       this.taskService.tasks$,
       this.taskService.selectedDate$
