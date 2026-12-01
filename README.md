@@ -298,15 +298,20 @@ For exact endpoint URLs, HTTP methods and request formats, refer to the backend 
 
 ---
 
-## 👨‍💻 Author
+## 👥 Team
 
-**Harsha Vardhan**
+This project was developed as a collaborative effort by:
 
-B.Tech Graduate | Full Stack Developer
+| Name | Role | GitHub |
+| :--- | :--- | :--- |
+| **Harsha Vardhan** | Backend Developer (Lead) | [@Harshavardhan3535](https://github.com/Harshavardhan3535) |
+| **P. Chandana** | Frontend Developer | [@username](https://github.com/username) |
+| **S. Harsha Vardhan** | UI-UX Developer | [@username](https://github.com/Harshavardhan-eng) |
+| **P. Lavanya** | Tester | [@username](https://github.com/PuriniLavanya) |
+| **R. G. Raju** | Documet Manager | [@username](https://github.com/username) |
 
-- GitHub: [Harshavardhan3535](https://github.com/Harshavardhan3535)
-- LinkedIn: [Connect with me](www.linkedin.com/in/srikakulapu-harshavardhan-6367bb28b)
 
----
+**Institution:** [Your College Name]
+**Academic Year:** 2025-2026
 
 ⭐ If you find this project useful, consider giving the repository a star!
