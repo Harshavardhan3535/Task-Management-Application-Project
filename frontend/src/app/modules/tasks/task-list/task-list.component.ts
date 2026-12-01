@@ -7,10 +7,11 @@ import { MatIconModule } from '@angular/material/icon';
 import { MatSnackBar, MatSnackBarModule } from '@angular/material/snack-bar'; 
 import { CalendarComponent } from '../../calendar/calendar.component';
 import { combineLatest } from 'rxjs';
-
+import { AdminService } from '../../../core/services/admin.service'; 
 import { TaskService, Task, TaskStatus } from '../../../services/task.service';
 import { TaskDialogComponent } from '../../../shared/dialogs/task-dialog.component';
-import { AuthService } from '../../../core/services/auth.service'; // 👈 ADD THIS
+import { AuthService } from '../../../core/services/auth.service'; 
+import { TaskDetailComponent } from '../../../shared/dialogs/task-detail/task-detail.component';
 
 @Component({
   selector: 'app-task-list',
@@ -28,6 +29,7 @@ import { AuthService } from '../../../core/services/auth.service'; // 👈 ADD T
 })
 export class TaskListComponent implements OnInit {
 
+  allTasks: Task[] = [];
   todoTasks: Task[] = [];
   inProgressTasks: Task[] = [];
   completedTasks: Task[] = [];
@@ -35,13 +37,31 @@ export class TaskListComponent implements OnInit {
   selectedDate: string | null = null;
   searchTerm: string = '';
   sortBy: string = 'createdAt';
+  showCalendar = false;
+
+  getDueDateText(task: Task): string {
+    if (!task.dueDate) return '';
+    const due = new Date(task.dueDate);
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+    due.setHours(0, 0, 0, 0);
+
+    const diffTime = due.getTime() - today.getTime();
+    const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+
+    if (diffDays === 0) return 'Due Today';
+    if (diffDays === 1) return 'Due Tomorrow';
+    if (diffDays < 0) return 'Overdue';
+    return `Due in ${diffDays} days`;
+  }
 
   constructor(
     private taskService: TaskService,
     private dialog: MatDialog,
     private location: Location,
     private snackBar: MatSnackBar,
-    public authService: AuthService // 👈 INJECT AuthService (make it public!)
+    public authService: AuthService,
+    private adminService: AdminService
   ) {}
 
   goBack(): void {
@@ -54,6 +74,7 @@ export class TaskListComponent implements OnInit {
       this.taskService.selectedDate$
     ]).subscribe(([tasks, date]) => {
 
+      this.allTasks = tasks;
       this.selectedDate = date;
       let filtered = [...tasks];
 
@@ -100,6 +121,14 @@ export class TaskListComponent implements OnInit {
     }
   }
 
+  openTaskDetail(task: Task): void {
+    this.dialog.open(TaskDetailComponent, {
+      width: '500px',
+      maxWidth: '95vw',
+      data: task
+    });
+  }
+
   openCreateDialog(): void {
     const dialogRef = this.dialog.open(TaskDialogComponent, {
       width: '600px',
@@ -110,16 +139,45 @@ export class TaskListComponent implements OnInit {
     dialogRef.afterClosed().subscribe(result => {
       if (!result) return;
 
-      const newTask: Task = {
+      const baseTask: Task = {
         ...result,
         status: result.status || 'todo',
         priority: result.priority || 'medium'
       };
 
-      this.taskService.addTask(newTask).subscribe({
-        next: () => this.showToast('Task created successfully', 'success'),
-        error: (err) => this.showToast('Failed to create task.', 'error')
-      });
+      // 👇 Check if "All Users" was selected
+      if (result.assignedTo === 'all') {
+        // Fetch all users and create a task for each
+        this.adminService.getAllUsers().subscribe({
+          next: (users) => {
+            const userTasks = users.map(user => ({
+              ...baseTask,
+              assignedTo: user._id
+            }));
+
+            // Create tasks one by one
+            let completed = 0;
+            userTasks.forEach(task => {
+              this.taskService.addTask(task).subscribe({
+                next: () => {
+                  completed++;
+                  if (completed === userTasks.length) {
+                    this.showToast(`Task assigned to all ${users.length} users`, 'success');
+                  }
+                },
+                error: (err) => this.showToast('Failed to assign task to some users', 'error')
+              });
+            });
+          },
+          error: () => this.showToast('Failed to fetch users', 'error')
+        });
+      } else {
+        // Single user assignment (existing logic)
+        this.taskService.addTask(baseTask).subscribe({
+          next: () => this.showToast('Task created successfully', 'success'),
+          error: (err) => this.showToast('Failed to create task.', 'error')
+        });
+      }
     });
   }
 
@@ -171,5 +229,15 @@ export class TaskListComponent implements OnInit {
       verticalPosition: 'bottom',
       panelClass: [panelClass]
     });
+  }
+
+  get todoCount(): number {
+    return this.allTasks.filter(t => t.status === 'todo').length;
+  }
+  get inProgressCount(): number {
+    return this.allTasks.filter(t => t.status === 'in-progress').length;
+  }
+  get completedCount(): number {
+    return this.allTasks.filter(t => t.status === 'completed').length;
   }
 }

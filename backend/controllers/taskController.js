@@ -1,16 +1,38 @@
 const Task = require("../models/Task");
+const User = require("../models/User");
 
 // @desc    Create new task
 // @route   POST /api/tasks
 exports.createTask = async (req, res) => {
   try {
+    const { title, description, status, priority, dueDate, assignedTo } = req.body;
+
+    // 👇 Handle "All Users" assignment
+    if (assignedTo === 'all') {
+      const users = await User.find(); // Get all users
+      const tasks = await Promise.all(users.map(user => 
+        Task.create({
+          title,
+          description,
+          status: status?.toLowerCase() || "todo",
+          priority: priority?.toLowerCase() || "medium",
+          dueDate,
+          user: req.userId,
+          assignedTo: user._id
+        })
+      ));
+      return res.status(201).json(tasks);
+    }
+
+    // Single user assignment
     const task = await Task.create({
-      title: req.body.title,
-      description: req.body.description,
-      status: req.body.status?.toLowerCase() || "todo",
-      priority: req.body.priority?.toLowerCase() || "medium",
-      dueDate: req.body.dueDate,
-      user: req.userId
+      title,
+      description,
+      status: status?.toLowerCase() || "todo",
+      priority: priority?.toLowerCase() || "medium",
+      dueDate,
+      user: req.userId,
+      assignedTo: assignedTo || req.userId
     });
     res.status(201).json(task);
   } catch (error) {
@@ -25,7 +47,7 @@ exports.getTasks = async (req, res) => {
     const { status, priority, search, page, limit } = req.query;
 
     // Admin sees all tasks, user sees only their own
-    const query = req.userRole === "admin" ? {} : { user: req.userId };
+    const query = req.userRole === "admin" ? {} : { $or: [{ user: req.userId }, { assignedTo: req.userId }] };
 
     if (status) query.status = status;
     if (priority) query.priority = priority;
@@ -40,6 +62,7 @@ exports.getTasks = async (req, res) => {
     // 👇 START FIX: Only paginate if explicitly requested
     let tasksQuery = Task.find(query)
       .populate("user", "name email")
+      .populate("assignedTo", "name email")
       .sort({ createdAt: -1 });
 
     if (page && limit) {

@@ -6,18 +6,48 @@
   max-width: 1400px;
   margin: 0 auto;
   padding: 32px 40px 48px;
-  background-color: #F3F4F6;
+  background-color: var(--bg-light);
   min-height: 100vh;
 }
 
-/* ========================= */
-/* FILTER INFO */
-/* ========================= */
+/* Header */
+.header-actions {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 24px;
+}
 
+.page-title {
+  margin: 0;
+  font-size: 24px;
+  font-weight: 700;
+  letter-spacing: -0.5px;
+  color: var(--primary-color);
+}
+
+/* Calendar Toggle Button */
+.btn-secondary {
+  margin-left: auto;
+  padding: 8px 16px;
+  background: transparent;
+  border: 1px solid var(--primary-color);
+  color: var(--primary-color);
+  border-radius: 8px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.btn-secondary:hover {
+  background: #E0E7FF;
+}
+
+/* Filter Info */
 .filter-info {
   margin-bottom: 24px;
   font-weight: 600;
-  color: #1E3A8A;
+  color: var(--primary-color);
   display: flex;
   align-items: center;
   gap: 12px;
@@ -31,21 +61,14 @@
   cursor: pointer;
 }
 
-.clear-btn:hover {
-  text-decoration: underline;
-}
-
-/* ========================= */
-/* TOOLBAR */
-/* ========================= */
-
+/* Toolbar */
 .task-toolbar {
   display: flex;
   justify-content: space-between;
   align-items: center;
   gap: 24px;
   margin-bottom: 32px;
-  background: #FFFFFF;
+  background: var(--card-light);
   padding: 16px 24px;
   border-radius: 16px;
   border: 1px solid #E2E8F0;
@@ -65,7 +88,7 @@
 
 .search-input:focus {
   outline: none;
-  border-color: #1E3A8A;
+  border-color: var(--primary-color);
   background: #FFFFFF;
   box-shadow: 0 0 0 3px rgba(30, 58, 138, 0.1);
 }
@@ -80,10 +103,16 @@
   cursor: pointer;
 }
 
-/* ========================= */
-/* BOARD LAYOUT */
-/* ========================= */
+/* Calendar View */
+.calendar-view {
+  background: var(--card-light);
+  border-radius: 16px;
+  padding: 24px;
+  border: 1px solid #E2E8F0;
+  box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.02);
+}
 
+/* Board Layout */
 .board-layout {
   display: grid;
   grid-template-columns: 280px 1fr;
@@ -97,16 +126,13 @@
   gap: 20px;
 }
 
+/* Columns */
 .kanban-board {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
   gap: 24px;
   align-items: flex-start;
 }
-
-/* ========================= */
-/* COLUMNS */
-/* ========================= */
 
 .column {
   background: #F8FAFC;
@@ -116,21 +142,22 @@
   min-height: 500px;
 }
 
-.column h3 {
+.column-header {
+  margin-bottom: 16px;
+}
+
+.column-header h3 {
   font-size: 14px;
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.5px;
-  margin-bottom: 16px;
-  color: #64748B;
+  color: var(--text-muted);
+  margin: 0;
 }
 
-/* ========================= */
-/* NEW TASK BUTTON */
-/* ========================= */
-
+/* New Task Button */
 .task-card.add-task {
-  background: #1E3A8A;
+  background: var(--primary-color);
   color: white;
   border-radius: 12px;
   font-weight: 700;
@@ -143,14 +170,11 @@
 }
 
 .task-card.add-task:hover {
-  background: #1E40AF;
+  background: var(--primary-hover);
   transform: translateY(-1px);
 }
 
-/* ========================= */
-/* TASK CARDS */
-/* ========================= */
-
+/* Task Cards */
 .task-card {
   background: #FFFFFF;
   padding: 16px;
@@ -165,30 +189,11 @@
   cursor: grab;
   transition: all 0.2s ease;
   position: relative;
-  overflow: hidden;
-}
-
-/* Gradient top border on hover */
-.task-card::before {
-  content: '';
-  position: absolute;
-  top: 0;
-  left: 0;
-  width: 100%;
-  height: 3px;
-  background: linear-gradient(90deg, #1E3A8A, #60A5FA);
-  opacity: 0;
-  transition: opacity 0.2s;
-}
-
-.task-card:hover::before {
-  opacity: 1;
 }
 
 .task-card:hover {
   transform: translateY(-2px);
   box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.05);
-  border-color: #CBD5E1;
 }
 
 /* Priority Left Borders */
@@ -196,11 +201,17 @@
 .task-card:has(.priority-badge.medium) { border-left-color: #FACC15; }
 .task-card:has(.priority-badge.low) { border-left-color: #10B981; }
 
-/* Overdue Override */
-.task-card.overdue { border-left-color: #EF4444 !important; background: #FEF2F2; }
+/* Overdue Cards - Red Left Border + Light Red Background */
+.task-card.overdue {
+  border-left-color: #EF4444 !important;
+  background-color: #FEF2F2 !important;
+}
 
-/* Completed Override */
-.task-card.completed { border-left-color: #10B981 !important; background: #F0FDF4; }
+/* Completed Cards - Green Left Border + Light Green Background */
+.task-card.completed {
+  border-left-color: #10B981 !important;
+  background-color: #F0FDF4 !important;
+}
 
 /* Task Header */
 .task-header {
@@ -209,12 +220,19 @@
   align-items: flex-start;
   gap: 12px;
   font-weight: 600;
-  color: #0F172A;
+  color: var(--primary-color);
 }
 
 .task-title {
   font-weight: 600;
-  color: #0F172A;
+  color: var(--primary-color);
+}
+
+/* Due Date */
+.task-due-date {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-muted);
 }
 
 /* User Info */
@@ -230,7 +248,7 @@
   height: 24px;
   border-radius: 50%;
   background: #E0E7FF;
-  color: #1E3A8A;
+  color: var(--primary-color);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -240,7 +258,34 @@
 
 .user-name {
   font-size: 12px;
-  color: #64748B;
+  color: var(--text-muted);
+}
+
+/* Actions Menu */
+.actions-menu {
+  display: flex;
+  gap: 12px;
+  margin-top: 8px;
+  padding-top: 8px;
+  border-top: 1px solid #F1F5F9;
+}
+
+.menu-btn {
+  background: none;
+  border: none;
+  padding: 0;
+  font-size: 13px;
+  cursor: pointer;
+  color: var(--primary-color);
+  font-weight: 600;
+}
+
+.menu-btn.danger {
+  color: #EF4444;
+}
+
+.menu-btn:hover {
+  text-decoration: underline;
 }
 
 /* Priority Badges */
@@ -258,34 +303,7 @@
 .priority-badge.medium { background: #FEF3C7; color: #92400E; }
 .priority-badge.high { background: #FEE2E2; color: #991B1B; }
 
-/* Action Buttons */
-.actions {
-  display: flex;
-  gap: 12px;
-}
-
-.link-btn {
-  background: none;
-  border: none;
-  padding: 0;
-  font-size: 13px;
-  cursor: pointer;
-  color: #1E3A8A;
-  font-weight: 600;
-}
-
-.link-btn.danger {
-  color: #EF4444;
-}
-
-.link-btn:hover {
-  text-decoration: underline;
-}
-
-/* ========================= */
-/* EMPTY STATE */
-/* ========================= */
-
+/* Empty State */
 .empty-state {
   text-align: center;
   padding: 24px;
@@ -296,10 +314,7 @@
   border: 1px dashed #CBD5E1;
 }
 
-/* ========================= */
-/* ICON BUTTON */
-/* ========================= */
-
+/* Icon Button */
 .icon-btn {
   display: flex;
   align-items: center;
@@ -309,21 +324,17 @@
   border-radius: 50%;
   border: 1px solid transparent;
   background-color: transparent;
-  color: #64748B;
+  color: var(--primary-color);
   cursor: pointer;
   transition: all 0.2s ease;
 }
 
 .icon-btn:hover {
-  background-color: #E2E8F0;
-  color: #0F172A;
-  transform: translateX(-2px);
+  background-color: #E0E7FF;
+  color: var(--primary-color);
 }
 
-/* ========================= */
-/* DRAG FIXES */
-/* ========================= */
-
+/* Drag Fixes */
 .cdk-drag-placeholder {
   display: none !important;
 }
@@ -338,32 +349,48 @@
 /* DARK MODE OVERRIDES */
 /* ========================= */
 
-:host-context(.dark-mode) .tasks-wrapper { background-color: #09090B; }
+:host-context(.dark-mode) .tasks-wrapper { background-color: var(--dark-bg); }
+
+:host-context(.dark-mode) .page-title { color: var(--text-dark); }
+
+:host-context(.dark-mode) .btn-secondary {
+  border-color: var(--dark-accent);
+  color: var(--dark-accent);
+}
+
+:host-context(.dark-mode) .btn-secondary:hover {
+  background: var(--dark-border);
+}
 
 :host-context(.dark-mode) .task-toolbar {
-  background: #18181B;
-  border-color: #27272A;
+  background: var(--dark-card);
+  border-color: var(--dark-border);
 }
 
 :host-context(.dark-mode) .search-input,
 :host-context(.dark-mode) .sort-select {
-  background: #27272A;
+  background: var(--dark-border);
   border-color: #3F3F46;
   color: white;
 }
 
-:host-context(.dark-mode) .column {
-  background: #18181B;
-  border-color: #27272A;
+:host-context(.dark-mode) .calendar-view {
+  background: var(--dark-card);
+  border-color: var(--dark-border);
 }
 
-:host-context(.dark-mode) .column h3 {
-  color: #A1A1AA;
+:host-context(.dark-mode) .column {
+  background: var(--dark-card);
+  border-color: var(--dark-border);
+}
+
+:host-context(.dark-mode) .column-header h3 {
+  color: var(--text-dark-muted);
 }
 
 :host-context(.dark-mode) .task-card.add-task {
-  background: #A3E635;
-  color: #A3E635;
+  background: var(--dark-accent);
+  color: var(--dark-bg);
   box-shadow: 0 0 15px rgba(163, 230, 53, 0.3);
 }
 
@@ -372,73 +399,107 @@
 }
 
 :host-context(.dark-mode) .task-card {
-  background: #27272A;
+  background: var(--dark-border);
   border-color: #3F3F46;
 }
 
+/* Dark Mode: Completed - Green Left Border + Dark Green Background */
 :host-context(.dark-mode) .task-card.completed {
-  border-left-color: #10B981 !important;
-  background: #1A2E1D;
+  border-left-color: var(--dark-accent) !important;
+  background-color: #1A2E1D !important;
 }
 
+/* Dark Mode: Overdue - Red Left Border + Dark Red Background */
 :host-context(.dark-mode) .task-card.overdue {
   border-left-color: #EF4444 !important;
-  background: #2E1A1A;
-}
-
-:host-context(.dark-mode) .task-card::before {
-  background: linear-gradient(90deg, #A3E635, #60A5FA) !important;
+  background-color: #2A1B1B !important;
 }
 
 :host-context(.dark-mode) .task-header,
 :host-context(.dark-mode) .task-title {
-  color: #F4F7F6;
+  color: var(--text-dark);
+}
+
+:host-context(.dark-mode) .task-due-date {
+  color: var(--text-dark-muted);
 }
 
 :host-context(.dark-mode) .user-avatar {
   background: #3F3F46;
-  color: #F4F7F6;
+  color: var(--text-dark);
 }
 
 :host-context(.dark-mode) .user-name {
-  color: #A1A1AA;
+  color: var(--text-dark-muted);
 }
 
-:host-context(.dark-mode) .link-btn {
-  color: #A3E635;
+:host-context(.dark-mode) .menu-btn {
+  color: var(--dark-accent);
 }
 
-:host-context(.dark-mode) .link-btn.danger {
+:host-context(.dark-mode) .menu-btn.danger {
   color: #F87171;
 }
 
+:host-context(.dark-mode) .actions-menu {
+  border-top-color: #3F3F46;
+}
+
 :host-context(.dark-mode) .empty-state {
-  background: #27272A;
+  background: var(--dark-border);
   border-color: #3F3F46;
-  color: #A1A1AA;
+  color: var(--text-dark-muted);
 }
 
 :host-context(.dark-mode) .icon-btn {
-  color: #94A3B8;
+  color: var(--dark-accent);
 }
 
 :host-context(.dark-mode) .icon-btn:hover {
-  background-color: #334155;
-  color: white;
+  background-color: #3F3F46;
+  color: var(--dark-accent);
 }
 
-/* ========================= */
-/* RESPONSIVE */
-/* ========================= */
-
+/* Responsive */
 @media (max-width: 1100px) {
   .board-layout { grid-template-columns: 1fr; }
   .board-sidebar { flex-direction: row; }
-  .board-sidebar .calendar-card { flex: 1; }
   .kanban-board { grid-template-columns: repeat(3, 1fr); }
 }
 
 @media (max-width: 800px) {
   .kanban-board { grid-template-columns: 1fr; }
   .board-sidebar { flex-direction: column; }
+}
+
+/* ========================= */
+/* STATUS BACKGROUNDS        */
+/* ========================= */
+
+/* Overdue Cards - Light Red Background */
+.task-card.overdue {
+  border-left-color: #EF4444 !important;
+  background: #FEF2F2 !important;
+}
+
+/* Completed Cards - Light Green Background */
+.task-card.completed {
+  border-left-color: #10B981 !important;
+  background: #F0FDF4 !important;
+}
+
+/* ========================= */
+/* DARK MODE STATUS BACKGROUNDS */
+/* ========================= */
+
+/* Dark Mode: Overdue Cards - Dark Red Background */
+:host-context(.dark-mode) .task-card.overdue {
+  border-left-color: #EF4444 !important;
+  background: #2A1B1B !important; /* Darker red tint */
+}
+
+/* Dark Mode: Completed Cards - Dark Green Background */
+:host-context(.dark-mode) .task-card.completed {
+  border-left-color: var(--dark-accent) !important;
+  background: #1A2E1D !important; /* Darker green tint */
 }

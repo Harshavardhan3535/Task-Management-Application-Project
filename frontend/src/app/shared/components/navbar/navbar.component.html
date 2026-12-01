@@ -4,22 +4,57 @@
   </div>
 
   <div class="navbar-right">
+
+    <!-- 👇 Notification Bell -->
+    <div class="notification-container" *ngIf="notifications.length > 0">
+      <button class="bell-btn" (click)="toggleNotifications()">
+        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path><path d="M13.73 21a2 2 0 0 1-3.46 0"></path></svg>
+        <span class="badge">{{ notifications.length }}</span>
+      </button>
+
+      <!-- Notification Dropdown -->
+      <div class="notification-dropdown" *ngIf="isNotificationOpen">
+        <div class="notification-header">
+          <h3>Assigned Tasks</h3>
+          <button class="close-btn" (click)="isNotificationOpen = false">×</button>
+        </div>
+        <div class="notification-list">
+          <div class="notification-item" *ngFor="let task of notifications">
+            <div class="notification-dot" [ngClass]="task.priority"></div>
+            <div class="notification-content">
+              <span class="notification-title">{{ task.title }}</span>
+              <span class="notification-meta">
+                Due: {{ task.dueDate | date:'MMM d' }} | From: {{ task.user?.name || 'Admin' }}
+              </span>
+            </div>
+          </div>
+          <div *ngIf="notifications.length === 0" class="empty-notification">
+            No assigned tasks.
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Dark Mode Toggle -->
     <button class="dark-toggle" (click)="toggleDarkMode()">🌙</button>
 
+    <!-- User Menu -->
     <div class="user-menu" (click)="toggleDropdown()">
       <div class="avatar">{{ userInitial }}</div>
       <span class="caret">▼</span>
     </div>
 
+    <!-- User Dropdown -->
     <div class="dropdown-backdrop" *ngIf="isDropdownOpen" (click)="closeDropdown()"></div>
-
     <div class="dropdown" *ngIf="isDropdownOpen">
       <button (click)="goToProfile()">Profile</button>
       <button (click)="logout()">Logout</button>
     </div>
 
-    <button *ngIf="authService.isAdmin()" (click)="router.navigate(['/admin'])" class="admin-btn">
+    <!-- Admin Panel Button -->
+    <button *ngIf="authService.isAdmin()" class="admin-btn" (click)="router.navigate(['/admin'])">
       Admin Panel
     </button>
+
   </div>
 </nav>

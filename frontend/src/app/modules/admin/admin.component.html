@@ -1,0 +1,80 @@
+<div class="admin-wrapper">
+  <!-- Header -->
+  <div class="admin-header">
+    <div style="display: flex; align-items: center; gap: 16px;">
+      <button class="icon-btn" (click)="goBack()" title="Go Back">
+        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <line x1="19" y1="12" x2="5" y2="12"></line>
+          <polyline points="12 19 5 12 12 5"></polyline>
+        </svg>
+      </button>
+      <div>
+        <h1 class="page-title">Admin Panel</h1>
+        <p class="page-subtitle">Manage users, roles, and view system statistics.</p>
+      </div>
+    </div>
+  </div>
+  
+  <!-- KPI Cards -->
+  <div class="stats-grid">
+    <div class="stat-card users">
+      <span class="label">Total Users</span>
+      <span class="value">{{ stats.totalUsers }}</span>
+    </div>
+    <div class="stat-card admins">
+      <span class="label">Admins</span>
+      <span class="value">{{ stats.admins }}</span>
+    </div>
+    <div class="stat-card tasks">
+      <span class="label">Total Tasks</span>
+      <span class="value">{{ stats.totalTasks }}</span>
+    </div>
+    <div class="stat-card overdue">
+      <span class="label">Overdue Tasks</span>
+      <span class="value">{{ stats.overdueTasks }}</span>
+    </div>
+  </div>
+
+  <!-- User Table -->
+  <div class="table-card">
+    <div class="table-header">
+      <h2>User Management</h2>
+      <input type="text" placeholder="Search users..." [(ngModel)]="searchTerm" (input)="filterUsers()" class="search-input" />
+    </div>
+
+    <div *ngIf="loading" class="loading-state">Loading users...</div>
+
+    <table class="user-table" *ngIf="!loading">
+      <thead>
+        <tr>
+          <th>User</th>
+          <th>Email</th>
+          <th>Role</th>
+          <th>Tasks</th>
+          <th>Joined</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let user of filteredUsers">
+          <td class="user-cell">
+            <div class="avatar">{{ user.name.charAt(0) }}</div>
+            {{ user.name }}
+          </td>
+          <td>{{ user.email }}</td>
+          <td>
+            <select [value]="user.role" (change)="changeRole(user, $any($event.target).value)" class="role-select">
+              <option value="user">User</option>
+              <option value="admin">Admin</option>
+            </select>
+          </td>
+          <td>{{ user.taskCount || 0 }}</td>
+          <td>{{ user.createdAt | date:'shortDate' }}</td>
+          <td>
+            <button class="btn-delete" (click)="deleteUser(user)">Delete</button>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</div>

@@ -31,6 +31,9 @@ app.use("/api/tasks", taskRoutes);
 const authRoutes = require("./routes/authRoutes");
 app.use("/api/auth", authRoutes);
 
+const adminRoutes = require("./routes/adminRoutes"); // 👈 Moved ABOVE app.listen
+app.use("/api/admin", adminRoutes);
+
 const axios = require('axios');
 // 👇 Existing weather route (by city)
 app.get('/api/weather', async (req, res) => {

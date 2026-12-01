@@ -3,6 +3,7 @@ import { HttpClient } from '@angular/common/http';
 import { BehaviorSubject, Observable } from 'rxjs';
 import { tap, catchError } from 'rxjs/operators';
 import { throwError } from 'rxjs';
+import { AuthService } from '../core/services/auth.service'; // 👈 Import AuthService
 
 export interface Task {
   _id: string;
@@ -16,6 +17,11 @@ export interface Task {
     name: string;
     email: string;
   };
+  assignedTo?: {
+    _id: string;
+    name: string;
+    email: string;
+  }; // 👈 Add this
   createdAt?: string;
   updatedAt?: string;
 }
@@ -38,7 +44,10 @@ export class TaskService {
     this.selectedDateSubject.next(date);
   }
 
-  constructor(private http: HttpClient) {}
+  constructor(
+    private http: HttpClient,
+    private authService: AuthService // 👈 Inject AuthService
+  ) {}
 
   loadTasks(): Observable<{ tasks: Task[] }> {
     return this.http.get<{ tasks: Task[] }>(this.apiUrl).pipe(
@@ -63,17 +72,14 @@ export class TaskService {
   }
 
   updateTask(id: string, updates: Partial<Task>): Observable<Task> {
-    // Optimistic UI update
     const originalTasks = this.tasksSubject.value;
     const updated = originalTasks.map(t =>
       t._id === id ? { ...t, ...updates } : t
     );
     this.tasksSubject.next(updated);
 
-    // Send to backend
     return this.http.put<Task>(`${this.apiUrl}/${id}`, updates).pipe(
       catchError(error => {
-        // If backend fails, revert the UI
         this.tasksSubject.next(originalTasks);
         return throwError(() => error);
       })
@@ -81,17 +87,14 @@ export class TaskService {
   }
 
   updateTaskStatus(id: string, status: TaskStatus): Observable<Task> {
-    // 1. Optimistic UI update (instant visual feedback)
     const originalTasks = this.tasksSubject.value;
     const updated = originalTasks.map(t =>
       t._id === id ? { ...t, status } : t
     );
     this.tasksSubject.next(updated);
 
-    // 2. Send PATCH request to backend
     return this.http.patch<Task>(`${this.apiUrl}/${id}/status`, { status }).pipe(
       catchError(error => {
-        // 3. If backend fails, revert UI
         this.tasksSubject.next(originalTasks);
         return throwError(() => error);
       })
@@ -99,7 +102,6 @@ export class TaskService {
   }
 
   deleteTask(id: string): Observable<void> {
-    // Optimistic UI update
     const originalTasks = this.tasksSubject.value;
     this.tasksSubject.next(originalTasks.filter(t => t._id !== id));
 
@@ -113,13 +115,19 @@ export class TaskService {
 
   isOverdue(task: Task): boolean {
     if (!task.dueDate) return false;
-    
     const today = new Date();
     const due = new Date(task.dueDate);
-    
     today.setHours(0, 0, 0, 0);
     due.setHours(0, 0, 0, 0);
-    
     return due < today && task.status !== 'completed';
+  }
+
+  // 👇 This method is now correctly INSIDE the class
+  getAssignedTaskCount(): number {
+    const user = this.authService.getUser();
+    if (!user) return 0;
+    return this.tasksSubject.value.filter(t => 
+      t.assignedTo?._id === user._id && t.status !== 'completed'
+    ).length;
   }
 }

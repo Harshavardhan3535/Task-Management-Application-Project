@@ -1,6 +1,6 @@
 <div class="tasks-wrapper">
   <!-- Header -->
-  <div class="header-actions" style="display: flex; align-items: center; gap: 16px; margin-bottom: 24px;">
+  <div class="header-actions">
     <button class="icon-btn" (click)="goBack()" title="Go Back">
       <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none"
         stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -8,9 +8,15 @@
         <polyline points="12 19 5 12 12 5"></polyline>
       </svg>
     </button>
-    <h2 style="margin: 0; font-size: 24px; font-weight: 700; letter-spacing: -0.5px;">My Tasks</h2>
+    <h2 class="page-title">My Tasks</h2>
+    
+    <!-- 👇 NEW: Calendar Toggle -->
+    <button class="btn-secondary" (click)="showCalendar = !showCalendar">
+      {{ showCalendar ? 'Board View' : 'Calendar View' }}
+    </button>
   </div>
 
+  <!-- Date Filter Info -->
   <div *ngIf="selectedDate" class="filter-info">
     <span>Showing tasks for {{ selectedDate | date:'mediumDate' }}</span>
     <button class="clear-btn" (click)="taskService.filterByDate(null)">Clear</button>
@@ -27,43 +33,54 @@
     </select>
   </div>
 
-  <!-- Main Board Layout -->
-  <div class="board-layout">
+  <!-- 👇 NEW: Calendar View (shown when toggled) -->
+  <div *ngIf="showCalendar" class="calendar-view">
+    <app-calendar [embedded]="false"></app-calendar>
+  </div>
 
-    <!-- Left Sidebar (Calendar & New Task) -->
+  <!-- 👇 Kanban Board View (shown when Calendar is hidden) -->
+  <div class="board-layout" *ngIf="!showCalendar">
+    <!-- Sidebar (New Task Button Only) -->
     <div class="board-sidebar">
       <div class="task-card add-task" (click)="openCreateDialog()">
         + New Task
-      </div>
-      <div class="calendar-card">
-        <app-calendar [embedded]="true"></app-calendar>
       </div>
     </div>
 
     <!-- Kanban Columns -->
     <div class="kanban-board" cdkDropListGroup>
-
+      
       <!-- TO DO -->
       <div class="column">
-        <h3>To Do</h3>
+        <div class="column-header">
+          <h3>To Do ({{ todoCount }})</h3> <!-- 👈 Task Count -->
+        </div>
         <div cdkDropList [cdkDropListData]="todoTasks" [cdkDropListConnectedTo]="['in-progress-list', 'completed-list']"
           id="todo-list" (cdkDropListDropped)="drop($event, 'todo')">
-          <div class="task-card" [class.overdue]="taskService.isOverdue(task)"
-            [class.completed]="task.status === 'completed'" *ngFor="let task of todoTasks" cdkDrag>
+          
+          <div class="task-card" [class.overdue]="taskService.isOverdue(task)" (click)="openTaskDetail(task)"
+            *ngFor="let task of todoTasks" cdkDrag>
+            
             <div class="task-header">
               <span class="task-title">{{ task.title }}</span>
               <span class="priority-badge" [ngClass]="task.priority">{{ task.priority | titlecase }}</span>
             </div>
 
-            <!-- Show user if admin -->
+            <!-- Due Date -->
+            <div class="task-due-date" *ngIf="task.dueDate">
+              {{ getDueDateText(task) }}
+            </div>
+
+            <!-- User Info (Admin only) -->
             <div *ngIf="authService.isAdmin() && task.user" class="user-info">
               <div class="user-avatar">{{ task.user.name.charAt(0) }}</div>
               <span class="user-name">{{ task.user.name }}</span>
             </div>
 
-            <div class="actions">
-              <button class="link-btn" (click)="openEditDialog(task)">Edit</button>
-              <button *ngIf="authService.isAdmin()" class="link-btn danger"
+            <!-- Actions Menu -->
+            <div class="actions-menu">
+              <button class="menu-btn" (click)="$event.stopPropagation(); openEditDialog(task)">Edit</button>
+              <button *ngIf="authService.isAdmin()" class="menu-btn danger"
                 (click)="$event.stopPropagation(); deleteTask(task._id)">Delete</button>
             </div>
           </div>
@@ -74,58 +91,72 @@
 
       <!-- IN PROGRESS -->
       <div class="column">
-        <h3>In Progress</h3>
+        <div class="column-header">
+          <h3>In Progress ({{ inProgressCount }})</h3>
+        </div>
         <div cdkDropList [cdkDropListData]="inProgressTasks" [cdkDropListConnectedTo]="['todo-list', 'completed-list']"
           id="in-progress-list" (cdkDropListDropped)="drop($event, 'in-progress')">
-          <div class="task-card" [class.overdue]="taskService.isOverdue(task)"
-            [class.completed]="task.status === 'completed'" *ngFor="let task of inProgressTasks" cdkDrag>
-
+          
+          <div class="task-card" [class.overdue]="taskService.isOverdue(task)" (click)="openTaskDetail(task)"
+            *ngFor="let task of inProgressTasks" cdkDrag>
+            
             <div class="task-header">
               <span class="task-title">{{ task.title }}</span>
               <span class="priority-badge" [ngClass]="task.priority">{{ task.priority | titlecase }}</span>
             </div>
 
-            <!-- Show user if admin -->
+            <div class="task-due-date" *ngIf="task.dueDate">
+              {{ getDueDateText(task) }}
+            </div>
+
             <div *ngIf="authService.isAdmin() && task.user" class="user-info">
               <div class="user-avatar">{{ task.user.name.charAt(0) }}</div>
               <span class="user-name">{{ task.user.name }}</span>
             </div>
 
-            <div class="actions">
-              <button class="link-btn" (click)="openEditDialog(task)">Edit</button>
-              <button *ngIf="authService.isAdmin()" class="link-btn danger"
+            <div class="actions-menu">
+              <button class="menu-btn" (click)="$event.stopPropagation(); openEditDialog(task)">Edit</button>
+              <button *ngIf="authService.isAdmin()" class="menu-btn danger"
                 (click)="$event.stopPropagation(); deleteTask(task._id)">Delete</button>
             </div>
           </div>
+
           <div *ngIf="inProgressTasks.length === 0" class="empty-state">No tasks here.</div>
         </div>
       </div>
 
       <!-- COMPLETED -->
       <div class="column">
-        <h3>Completed</h3>
+        <div class="column-header">
+          <h3>Completed ({{ completedCount }})</h3>
+        </div>
         <div cdkDropList [cdkDropListData]="completedTasks" [cdkDropListConnectedTo]="['todo-list', 'in-progress-list']"
           id="completed-list" (cdkDropListDropped)="drop($event, 'completed')">
-          <div class="task-card" [class.overdue]="taskService.isOverdue(task)"
-            [class.completed]="task.status === 'completed'" *ngFor="let task of completedTasks" cdkDrag>
-
+          
+          <div class="task-card" [class.completed]="task.status === 'completed'" (click)="openTaskDetail(task)"
+            *ngFor="let task of completedTasks" cdkDrag>
+            
             <div class="task-header">
               <span class="task-title">{{ task.title }}</span>
               <span class="priority-badge" [ngClass]="task.priority">{{ task.priority | titlecase }}</span>
             </div>
 
-            <!-- Show user if admin -->
+            <div class="task-due-date" *ngIf="task.dueDate">
+              {{ getDueDateText(task) }}
+            </div>
+
             <div *ngIf="authService.isAdmin() && task.user" class="user-info">
               <div class="user-avatar">{{ task.user.name.charAt(0) }}</div>
               <span class="user-name">{{ task.user.name }}</span>
             </div>
 
-            <div class="actions">
-              <button class="link-btn" (click)="openEditDialog(task)">Edit</button>
-              <button *ngIf="authService.isAdmin()" class="link-btn danger"
+            <div class="actions-menu">
+              <button class="menu-btn" (click)="$event.stopPropagation(); openEditDialog(task)">Edit</button>
+              <button *ngIf="authService.isAdmin()" class="menu-btn danger"
                 (click)="$event.stopPropagation(); deleteTask(task._id)">Delete</button>
             </div>
           </div>
+
           <div *ngIf="completedTasks.length === 0" class="empty-state">No tasks here.</div>
         </div>
       </div>

@@ -1,7 +1,9 @@
-﻿import { Component, Inject } from '@angular/core';
+﻿import { Component, Inject, OnInit } from '@angular/core'; // 👈 Add OnInit
 import { CommonModule } from '@angular/common';
 import { ReactiveFormsModule, FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { MatDialogModule, MatDialogRef, MAT_DIALOG_DATA } from '@angular/material/dialog';
+import { AdminService } from '../../core/services/admin.service';
+import { AuthService } from '../../core/services/auth.service';
 
 export interface TaskDialogData {
   id?: string;
@@ -10,6 +12,7 @@ export interface TaskDialogData {
   status?: 'todo' | 'in-progress' | 'completed';
   priority?: 'low' | 'medium' | 'high';
   dueDate?: string | Date;
+  assignedTo?: string; 
   isEdit?: boolean;
 }
 
@@ -20,17 +23,19 @@ export interface TaskDialogData {
   templateUrl: './task-dialog.component.html',
   styleUrls: ['./task-dialog.component.scss']
 })
-export class TaskDialogComponent {
+export class TaskDialogComponent implements OnInit { 
   taskForm: FormGroup;
+  users: any[] = []; 
 
   constructor(
     private fb: FormBuilder,
     public dialogRef: MatDialogRef<TaskDialogComponent>,
-    @Inject(MAT_DIALOG_DATA) public data: TaskDialogData
+    @Inject(MAT_DIALOG_DATA) public data: TaskDialogData,
+    private adminService: AdminService,
+    public authService: AuthService 
   ) {
     this.dialogRef.disableClose = true;
 
-    // Format the date to YYYY-MM-DD for the standard HTML date input
     let formattedDate = '';
     if (data.dueDate) {
       const d = new Date(data.dueDate);
@@ -42,8 +47,24 @@ export class TaskDialogComponent {
       description: [data.description || ''],
       priority: [data.priority || 'medium', Validators.required],
       status: [data.status || 'todo', Validators.required],
-      dueDate: [formattedDate]
+      dueDate: [formattedDate],
+      assignedTo: [data.assignedTo || '']
     });
+  }
+
+  // 👇 Add this lifecycle hook to fetch users
+  ngOnInit(): void {
+    if (this.authService.isAdmin()) {
+      this.adminService.getAllUsers().subscribe({
+        next: (users) => {
+          this.users = [
+            { _id: 'all', name: 'All Users (Team)', email: 'Assign to everyone' },
+            ...users
+          ];
+        },
+        error: (err) => console.error('Failed to load users', err)
+      });
+    }
   }
 
   onCancel(): void {
@@ -57,7 +78,6 @@ export class TaskDialogComponent {
         ...this.taskForm.value
       });
     } else {
-      // Trigger validation styling for all fields
       Object.keys(this.taskForm.controls).forEach(key => {
         this.taskForm.get(key)?.markAsTouched();
       });
