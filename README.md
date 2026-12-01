@@ -56,19 +56,19 @@ The following screenshots demonstrate the application's main functionality.
 
 | Light Mode | Dark Mode |
 |:---:|:---:|
-| ![Dashboard Light](docs/screenshots/dashboard-light.png) | ![Dashboard Dark](docs/screenshots/dashboard-dark.png) |
+| ![Dashboard Light](screenshots/dashboard-light.png) | ![Dashboard Dark](screenshots/dashboard-dark.png) |
 
 ### Task Management
 
 | Kanban Board | Calendar View |
 |:---:|:---:|
-| ![Kanban Board](docs/screenshots/kanban-board.png) | ![Calendar View](docs/screenshots/calendar-view.png) |
+| ![Kanban Board](screenshots/kanban-board.png) | ![Calendar View](screenshots/calendar-view.png) |
 
 ### Authentication
 
 | Login | Registration |
 |:---:|:---:|
-| ![Login](docs/screenshots/login.png) | ![Registration](docs/screenshots/register.png) |
+| ![Login](screenshots/login.png) | ![Registration](screenshots/register.png) |
 
 ---
 
