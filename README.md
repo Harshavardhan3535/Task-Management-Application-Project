@@ -298,20 +298,21 @@ For exact endpoint URLs, HTTP methods and request formats, refer to the backend 
 
 ---
 
+---
+
 ## 👥 Team
 
 This project was developed as a collaborative effort by:
 
 | Name | Role | GitHub |
 | :--- | :--- | :--- |
-| **Harsha Vardhan** | Backend Developer (Lead) | [@Harshavardhan3535](https://github.com/Harshavardhan3535) |
-| **P. Chandana** | Frontend Developer | [@username](https://github.com/username) |
-| **S. Harsha Vardhan** | UI-UX Developer | [@username](https://github.com/Harshavardhan-eng) |
-| **P. Lavanya** | Tester | [@username](https://github.com/PuriniLavanya) |
-| **R. G. Raju** | Documet Manager | [@username](https://github.com/username) |
+| **Harsha Vardhan** | Full Stack Developer (Lead) | [@Harshavardhan3535](https://github.com/Harshavardhan3535) |
+| **P. Chandana** | Frontend Developer | — |
+| **S. Harsha Vardhan** | UI/UX Developer | [@Harshavardhan-eng](https://github.com/Harshavardhan-eng) |
+| **P. Lavanya** | Tester | [@PuriniLavanya](https://github.com/PuriniLavanya) |
+| **R. G. Raju** | Documentation Manager | — |
 
-
-**Institution:** [Your College Name]
+**Institution:** Sri Venkateswara College Of Engineering & Technology, Chittoor.
 **Academic Year:** 2025-2026
 
 ⭐ If you find this project useful, consider giving the repository a star!
