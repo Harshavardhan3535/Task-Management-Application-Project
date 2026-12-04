@@ -4,6 +4,7 @@ import { BehaviorSubject, Observable } from 'rxjs';
 import { tap, catchError } from 'rxjs/operators';
 import { throwError } from 'rxjs';
 import { AuthService } from '../core/services/auth.service'; // 👈 Import AuthService
+import { environment } from '../../environments/environment'; // 👈 Add this
 
 export interface Task {
   _id: string;
@@ -32,7 +33,7 @@ export type TaskStatus = Task['status'];
   providedIn: 'root'
 })
 export class TaskService {
-  private apiUrl = 'http://localhost:5000/api/tasks';
+  private apiUrl = `${environment.apiUrl}/tasks`;
 
   private tasksSubject = new BehaviorSubject<Task[]>([]);
   tasks$ = this.tasksSubject.asObservable();
