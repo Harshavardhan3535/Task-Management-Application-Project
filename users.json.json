@@ -1,0 +1,68 @@
+[{
+  "_id": {
+    "$oid": "698f242e55f3be0d9a4a0b4e"
+  },
+  "name": "Harsha vardhan",
+  "email": "harsha.muthukur@gmail.com",
+  "password": "$2b$10$YqR.Tv6Np6D9wVD2MFox5Obz1jAWDtdjNZIJ/FpDh5vckNEc3XITW",
+  "isVerified": true,
+  "role": "admin",
+  "createdAt": {
+    "$date": "2026-02-13T13:16:30.676Z"
+  },
+  "updatedAt": {
+    "$date": "2026-02-13T13:18:03.357Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "69900890c12e8fd1cc4572ea"
+  },
+  "name": "Chandana",
+  "email": "posachandana12@gmail.com",
+  "password": "$2b$10$bkI.Ek3olOA5xYklKHSc9eYjHBuwWAv8Cgn1jUBK.oK9/y8bF3TVy",
+  "isVerified": true,
+  "role": "user",
+  "createdAt": {
+    "$date": "2026-02-14T05:30:56.402Z"
+  },
+  "updatedAt": {
+    "$date": "2026-12-01T17:20:42.404Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "69db7b05acba3e0895420233"
+  },
+  "name": "life",
+  "email": "lifeteach99@gmail.com",
+  "password": "$2b$10$GtmtaglDLyMn/KwtGdeFg.C0dOSk.6PbAm0TRK5MziTgx0/blOy6W",
+  "isVerified": true,
+  "role": "user",
+  "createdAt": {
+    "$date": "2026-04-12T10:59:17.212Z"
+  },
+  "updatedAt": {
+    "$date": "2026-11-18T17:32:50.820Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "69dc5587224a6eafde9d5e26"
+  },
+  "name": "Harsha",
+  "email": "callmeharsha23@gmail.com",
+  "password": "$2b$10$AWIwC3G9k7Tb1HqA38Nf1ee18iOKi28Um3EisUxoHrOLg3nES27ba",
+  "isVerified": true,
+  "role": "user",
+  "createdAt": {
+    "$date": "2026-04-13T02:31:35.797Z"
+  },
+  "updatedAt": {
+    "$date": "2026-04-13T02:32:01.336Z"
+  },
+  "__v": 0
+}]
