@@ -89,6 +89,15 @@ The following screenshots demonstrate the application's main functionality.
 
 ---
 
+## 🌐 Live Demo
+
+You can access the deployed application here:
+
+- **Frontend:** [https://task-management-application-project-tawny.vercel.app](https://task-management-application-project-tawny.vercel.app)
+- **Backend API:** [https://task-manager-backend-2ugo.onrender.com](https://task-manager-backend-2ugo.onrender.com)
+
+---
+
 ## 🏗️ Application Architecture
 
 The application follows a client-server architecture.
