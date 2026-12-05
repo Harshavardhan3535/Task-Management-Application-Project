@@ -98,6 +98,16 @@ You can access the deployed application here:
 
 ---
 
+## 📚 Documentation
+
+For a deeper understanding of this project:
+
+- **[Backend Architecture](./ARCHITECTURE.md)** – Explains the system design, database models, authentication flow, and security decisions.
+- **[Backend Interview Questions](./docs/BACKEND_INTERVIEW_QUESTIONS.md)** – 50+ technical questions with detailed answers (for interview preparation).
+- **[Project Interview Questions](./INTERVIEW_QUESTIONS.md)** – High-level Q&A about the project (for general interviews).
+
+---
+
 ## 🏗️ Application Architecture
 
 The application follows a client-server architecture.
