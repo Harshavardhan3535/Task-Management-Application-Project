@@ -317,8 +317,6 @@ For exact endpoint URLs, HTTP methods and request formats, refer to the backend 
 
 ---
 
----
-
 ## 👥 Team
 
 This project was developed as a collaborative effort by:
